@@ -1,0 +1,57 @@
+# C#: highlighting from a Tree-sitter grammar compiled to WebAssembly, and
+# csharp-ls. No code. See Flareite's docs/extensions.md#languages.
+id = "flareite.csharp"
+name = "C#"
+version = "1.0.0"
+description = "C# highlighting, and csharp-ls for diagnostics, hover, definitions, completion, and refactoring."
+author = "Flareite"
+icon = "icon.svg"
+api_version = "2"
+
+[engines]
+flareite = ">=0.1.0"
+
+[permissions]
+language_servers = true
+
+[[languages]]
+id = "csharp"
+name = "C#"
+# .csx is a C# script, as `dotnet script` runs.
+file_extensions = ["cs", "csx"]
+grammar = "grammars/tree-sitter-c-sharp.wasm"
+grammar_name = "c_sharp"
+highlights = "queries/highlights.scm"
+folds = "queries/folds.scm"
+symbols = "queries/symbols.scm"
+line_comment = "//"
+block_comment = ["/*", "*/"]
+# Brackets and quotes typed in pairs, as in VS Code's language configuration.
+brackets = [["{", "}"], ["[", "]"], ["(", ")"]]
+auto_closing_pairs = [
+  ["{", "}"],
+  ["[", "]"],
+  ["(", ")"],
+  { open = '"', close = '"', not_in = ["string"] },
+  { open = "'", close = "'", not_in = ["string", "comment"] },
+  # Interpolated and verbatim strings: a prefix before the quote.
+  { open = '$"', close = '"', not_in = ["string", "comment"] },
+  { open = '@"', close = '"', not_in = ["string", "comment"] },
+  { open = "/*", close = " */", not_in = ["string"] },
+]
+surrounding_pairs = [["{", "}"], ["[", "]"], ["(", ")"], ['"', '"'], ["'", "'"], ["<", ">"]]
+
+# MSBuild's project and build files are XML: they get the XML extension's
+# highlighting, if it is installed.
+[[languages]]
+id = "xml"
+file_extensions = ["csproj", "props", "targets", "slnx"]
+
+# `dotnet tool install --global csharp-ls`
+[[language_servers]]
+name = "csharp-ls"
+command = "csharp-ls"
+languages = ["csharp"]
+# Inside an open folder the server's root is the folder; for a file outside
+# one, the nearest folder with one of these.
+root_markers = ["global.json", "Directory.Build.props", "Directory.Packages.props"]
